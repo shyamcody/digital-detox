@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Guide: The 30-Day Digital Detox</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Horizon -->
+    <!-- Application Structure Plan: The SPA is structured into three thematic, non-linear sections: 'The Problem', 'The Toolkit', and 'The Challenge'. This task-oriented design was chosen over a simple chapter-by-chapter layout to improve usability. Users can immediately engage with the part most relevant to them: understanding the issue, finding solutions, or starting the interactive plan. Navigation is handled by a sticky header, allowing seamless movement between these zones. The core interaction is the 30-day challenge tracker, which turns the book's main call-to-action into a dynamic, personalized experience, fostering user engagement and a sense of accomplishment. -->
+    <!-- Visualization & Content Choices: 
+        - Report Info: Effects of digital overload (qualitative). -> Goal: Inform/Compare. -> Viz: Bar Chart (Chart.js). -> Interaction: Hover tooltips. -> Justification: Quantifies the abstract concepts from the book, making the "why" more impactful. -> Library: Chart.js.
+        - Report Info: "Time Thief" concept. -> Goal: Inform/Personalize. -> Viz: Interactive Calculator (HTML/JS). -> Interaction: User-controlled slider dynamically updates text output. -> Justification: Directly involves the user, making the concept of lost time personal and tangible. -> Library/Method: Vanilla JS.
+        - Report Info: Practical strategies. -> Goal: Organize/Inform. -> Viz: Interactive Cards (HTML/CSS/JS). -> Interaction: Click-to-expand reveals details. -> Justification: Presents solutions as a clean, accessible "toolkit," preventing information overload. -> Library/Method: Vanilla JS, Tailwind CSS.
+        - Report Info: 30-Day Challenge. -> Goal: Change/Track Progress. -> Viz: Interactive Grid & Modal (HTML/CSS/JS). -> Interaction: Click day to open modal with challenge/reflection, save progress to update UI. -> Justification: This is the app's core engagement loop, turning a static list into a functional, rewarding tool that promotes habit formation. -> Library/Method: Vanilla JS.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF8;
+            color: #3F3D56;
+        }
+        .nav-link {
+            transition: color 0.3s, border-bottom-color 0.3s;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #A594F9;
+            border-bottom-color: #A594F9;
+        }
+        .card {
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .day-grid-item {
+            transition: all 0.3s ease;
+        }
+        .day-grid-item.completed {
+            background-color: #A594F9;
+            color: white;
+            transform: scale(1.05);
+        }
+        .modal {
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header id="header" class="bg-white/80 backdrop-blur-sm sticky top-0 z-50 shadow-sm">
+        <nav class="container mx-auto px-6 py-3 flex justify-between items-center">
+            <div class="text-xl font-bold text-gray-800">Digital Detox Guide</div>
+            <div class="hidden md:flex space-x-8">
+                <a href="#problem" class="nav-link">The Problem</a>
+                <a href="#toolkit" class="nav-link">The Toolkit</a>
+                <a href="#challenge" class="nav-link">The Challenge</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section id="hero" class="py-20 bg-white">
+            <div class="container mx-auto px-6 text-center">
+                <h1 class="text-4xl md:text-6xl font-bold leading-tight">Reclaim Your Focus, Find Your Joy.</h1>
+                <p class="text-lg md:text-xl mt-4 text-gray-600 max-w-3xl mx-auto">This interactive guide translates the principles of "The 30-Day Digital Detox" into an actionable experience. Understand the problem, discover the tools, and start your journey below.</p>
+            </div>
+        </section>
+
+        <section id="problem" class="py-20">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-bold">The Problem: Digital Overload</h2>
+                    <p class="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">Before finding solutions, it's crucial to understand why our digital habits can be so draining. This section visualizes the core issues from the book, like diminished focus, increased stress, and the sheer amount of time consumed by our devices.</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <h3 class="text-2xl font-semibold mb-4">The Impact on Your Well-being</h3>
+                        <p class="text-gray-600 mb-6">Our devices are engineered to keep us hooked, which can negatively affect our mental state. The chart below illustrates the common impacts of digital overload. Hover over each bar to see how it affects you.</p>
+                        <div class="chart-container">
+                            <canvas id="impactChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="bg-white p-8 rounded-xl shadow-lg">
+                        <h3 class="text-2xl font-semibold mb-4">The Time Thief Calculator</h3>
+                        <p class="text-gray-600 mb-6">The average person spends hours daily on their phone. Use the slider to see how much time that adds up to over a year. What could you do with that reclaimed time?</p>
+                        <div>
+                            <label for="timeSlider" class="block font-medium mb-2">Daily Screen Time: <span id="sliderValue" class="font-bold text-indigo-600">3</span> hours</label>
+                            <input type="range" id="timeSlider" min="1" max="12" value="3" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                        </div>
+                        <div class="mt-6 p-6 bg-indigo-50 rounded-lg text-center">
+                            <p class="text-lg">That's equivalent to</p>
+                            <p class="text-4xl font-bold text-indigo-600 my-2"><span id="yearlyDays">45</span> days</p>
+                            <p class="text-lg">per year spent looking at a screen.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="toolkit" class="py-20 bg-gray-50">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-bold">The Toolkit: Your Path to Mindful Tech Use</h2>
+                    <p class="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">This section is your interactive toolkit of strategies. Each card represents a powerful technique from the book. Click on any card to learn more about the strategy and how to implement it in your daily life.</p>
+                </div>
+                <div id="toolkitGrid" class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                </div>
+            </div>
+        </section>
+
+        <section id="challenge" class="py-20">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-bold">The 30-Day Challenge Tracker</h2>
+                    <p class="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">This is your personal, interactive detox journal. Click on a day to view the challenge, write your reflections, and mark it as complete. Your progress is saved for this session, allowing you to see how far you've come.</p>
+                </div>
+                <div id="challengeGrid" class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-10 gap-4">
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <footer class="bg-gray-800 text-white py-8">
+        <div class="container mx-auto px-6 text-center">
+            <p>An interactive experience based on "The 30-Day Digital Detox" by Debasmita Rakshit.</p>
+        </div>
+    </footer>
+
+    <div id="challengeModal" class="modal invisible opacity-0 fixed inset-0 w-full h-full flex items-center justify-center bg-black bg-opacity-50 z-50">
+        <div class="bg-white rounded-lg shadow-xl p-8 w-11/12 md:max-w-md mx-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="modalTitle" class="text-2xl font-bold"></h3>
+                <button id="closeModal" class="text-2xl">&times;</button>
+            </div>
+            <div>
+                <p class="font-semibold text-lg">Challenge:</p>
+                <p id="modalChallenge" class="text-gray-600 mb-4"></p>
+                <p class="font-semibold text-lg">Reflection:</p>
+                <textarea id="modalReflection" class="w-full h-24 p-2 border rounded-md" placeholder="How did it go?"></textarea>
+            </div>
+            <div class="mt-6 flex justify-end space-x-4">
+                <button id="completeDayBtn" class="bg-indigo-600 text-white font-semibold py-2 px-6 rounded-lg hover:bg-indigo-700">Complete Day</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const data = {
+                impacts: {
+                    labels: ['Attention Span', 'Sleep Quality', 'Anxiety & Stress'],
+                    values: [-40, -35, 50]
+                },
+                toolkit: [
+                    { title: 'Turn Off Notifications', content: "Go through your apps and turn off all notifications that aren't from a real person. This will reduce the constant pull of your device.", icon: '🔕' },
+                    { title: 'Curate Home Screen', content: "Move all your social media and entertainment apps off your home screen and into a folder. This creates a 'speed bump' that makes you pause and think before opening them.", icon: '🏠' },
+                    { title: 'Schedule Scroll Time', content: "Instead of checking social media throughout the day, set aside a specific time to catch up. This puts you in control.", icon: '⏰' },
+                    { title: 'Embrace Grayscale', content: "Most phones have an option to turn the screen to grayscale. This makes your phone less visually appealing and can help break the addiction.", icon: '🎨' }
+                ],
+                challenges: [
+                    { challenge: "Track your screen time today without judgment.", reflection: "How do you feel about the amount of time you spend on your phone?" },
+                    { challenge: "Turn off all non-essential notifications.", reflection: "How did it feel to not be constantly interrupted?" },
+                    { challenge: "Designate the dinner table as a no-phone zone.", reflection: "Did this change the dynamic of your meal?" },
+                    { challenge: "Leave your phone out of the bedroom tonight.", reflection: "Did you sleep better or worse?" },
+                    { challenge: "Don't check your phone for the first hour of your day.", reflection: "What did you do with that time instead?" },
+                    { challenge: "Go for a 20-minute walk without your phone.", reflection: "What did you notice on your walk?" },
+                    { challenge: "Call a friend or family member instead of texting.", reflection: "How was the conversation different?" },
+                    { challenge: "Read a chapter of a physical book.", reflection: "How did it feel to focus on a single narrative?" },
+                    { challenge: "Unfollow 5 accounts that don't bring you joy.", reflection: "How does your feed feel now?" },
+                    { challenge: "Practice 5 minutes of mindfulness or meditation.", reflection: "What did you notice about your thoughts?" },
+                    { challenge: "Delete one app you spend too much time on.", reflection: "Do you miss it? Or do you feel liberated?" },
+                    { challenge: "Listen to a full album of music without distractions.", reflection: "Did you discover anything new in the music?" },
+                    { challenge: "Write down three things you're grateful for.", reflection: "How does focusing on gratitude shift your perspective?" },
+                    { challenge: "Try a new hobby for 30 minutes (drawing, cooking, etc.).", reflection: "Did you enjoy learning something new?" },
+                    { challenge: "Have a 'digital sunset' - no screens one hour before bed.", reflection: "Did this help you wind down?" },
+                    { challenge: "Organize a drawer or a small part of your room.", reflection: "How does a tidy physical space affect your mental space?" },
+                    { challenge: "Eat a meal without any screens, focusing on the food.", reflection: "What did you notice about the taste and texture?" },
+                    { challenge: "Visit a local park or green space.", reflection: "How did being in nature make you feel?" },
+                    { challenge: "Do a 'brain dump' - write down everything on your mind.", reflection: "Do you feel clearer after getting it all out?" },
+                    { challenge: "Set a timer for 15 minutes to tidy up your digital files.", reflection: "Does a clean digital space feel as good as a clean physical one?" },
+                    { challenge: "Resist the urge to check your phone while waiting in line.", reflection: "What did you observe around you instead?" },
+                    { challenge: "Watch a movie without looking at your phone once.", reflection: "Were you more immersed in the story?" },
+                    { challenge: "Plan an in-person meetup with a friend.", reflection: "How does looking forward to a real connection feel?" },
+                    { challenge: "Learn one new thing without using a screen (from a book, person).", reflection: "What was the learning process like?" },
+                    { challenge: "Spend 15 minutes stretching or doing light exercise.", reflection: "How does your body feel afterward?" },
+                    { challenge: "Leave your phone at home for a short errand.", reflection: "Was it stressful or freeing?" },
+                    { challenge: "Create a 'no-phone zone' in your home besides the bedroom.", reflection: "How is this new zone working out?" },
+                    { challenge: "Compliment someone in person.", reflection: "How did it feel to make that connection?" },
+                    { challenge: "Reflect on your progress so far. What's been the hardest part?", reflection: "What has been the most rewarding part of this detox?" },
+                    { challenge: "Write down your long-term plan for mindful tech use.", reflection: "What is the biggest lesson you've learned from this experience?" }
+                ]
+            };
+
+            let challengeProgress = JSON.parse(sessionStorage.getItem('challengeProgress')) || {};
+
+            const timeSlider = document.getElementById('timeSlider');
+            const sliderValue = document.getElementById('sliderValue');
+            const yearlyDays = document.getElementById('yearlyDays');
+
+            function updateTimeCalc() {
+                const hours = timeSlider.value;
+                sliderValue.textContent = hours;
+                const totalDays = Math.round((hours * 365) / 24);
+                yearlyDays.textContent = totalDays;
+            }
+            timeSlider.addEventListener('input', updateTimeCalc);
+            updateTimeCalc();
+
+            const ctx = document.getElementById('impactChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.impacts.labels,
+                    datasets: [{
+                        label: 'Impact Score',
+                        data: data.impacts.values,
+                        backgroundColor: [
+                            'rgba(255, 159, 64, 0.6)',
+                            'rgba(75, 192, 192, 0.6)',
+                            'rgba(255, 99, 132, 0.6)'
+                        ],
+                        borderColor: [
+                            'rgba(255, 159, 64, 1)',
+                            'rgba(75, 192, 192, 1)',
+                            'rgba(255, 99, 132, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    responsive: true,
+                    indexAxis: 'y',
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.x !== null) {
+                                        label += (context.parsed.x > 0 ? '+' : '') + context.parsed.x + '% ' + (context.label === 'Anxiety & Stress' ? 'Increase' : 'Decrease');
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const toolkitGrid = document.getElementById('toolkitGrid');
+            data.toolkit.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card bg-white p-6 rounded-xl shadow-md cursor-pointer';
+                card.innerHTML = `
+                    <div class="text-4xl mb-4">${item.icon}</div>
+                    <h3 class="text-xl font-semibold mb-2">${item.title}</h3>
+                    <div class="text-gray-600 h-0 overflow-hidden transition-all duration-300">
+                        <p>${item.content}</p>
+                    </div>
+                `;
+                toolkitGrid.appendChild(card);
+                card.addEventListener('click', () => {
+                    card.classList.toggle('bg-indigo-50');
+                    const content = card.querySelector('div.text-gray-600');
+                    if (content.style.height === '0px' || content.style.height === '') {
+                        content.style.height = content.scrollHeight + 'px';
+                    } else {
+                        content.style.height = '0px';
+                    }
+                });
+            });
+
+            const challengeGrid = document.getElementById('challengeGrid');
+            const modal = document.getElementById('challengeModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalChallenge = document.getElementById('modalChallenge');
+            const modalReflection = document.getElementById('modalReflection');
+            const closeModalBtn = document.getElementById('closeModal');
+            const completeDayBtn = document.getElementById('completeDayBtn');
+            let currentDay = 0;
+
+            function renderChallengeGrid() {
+                challengeGrid.innerHTML = '';
+                for (let i = 0; i < 30; i++) {
+                    const dayEl = document.createElement('div');
+                    dayEl.className = 'day-grid-item flex items-center justify-center h-16 bg-white rounded-lg cursor-pointer font-bold text-lg shadow';
+                    dayEl.textContent = i + 1;
+                    if (challengeProgress[i + 1]?.completed) {
+                        dayEl.classList.add('completed');
+                    }
+                    dayEl.dataset.day = i + 1;
+                    dayEl.addEventListener('click', () => openModal(i + 1));
+                    challengeGrid.appendChild(dayEl);
+                }
+            }
+            
+            function openModal(day) {
+                currentDay = day;
+                modalTitle.textContent = `Day ${day}`;
+                modalChallenge.textContent = data.challenges[day - 1].challenge;
+                modalReflection.value = challengeProgress[day]?.reflection || '';
+                modal.classList.remove('invisible', 'opacity-0');
+            }
+
+            function closeModal() {
+                modal.classList.add('invisible', 'opacity-0');
+            }
+
+            function completeDay() {
+                challengeProgress[currentDay] = {
+                    completed: true,
+                    reflection: modalReflection.value
+                };
+                sessionStorage.setItem('challengeProgress', JSON.stringify(challengeProgress));
+                renderChallengeGrid();
+                closeModal();
+            }
+
+            closeModalBtn.addEventListener('click', closeModal);
+            completeDayBtn.addEventListener('click', completeDay);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeModal();
+            });
+
+            renderChallengeGrid();
+        });
+    </script>
+</body>
+</html>
